@@ -1,0 +1,60 @@
+const express = require("express");
+const app = express();
+
+app.use(express.json());
+app.use(express.static("public"));
+
+let users = {};
+let stockPrice = 100;
+
+setInterval(()=>{
+    stockPrice += Math.floor(Math.random()*10-5);
+    if(stockPrice < 1) stockPrice = 1;
+},5000);
+
+app.post("/register",(req,res)=>{
+    const {name} = req.body;
+
+    users[name] = {
+        money:10000,
+        stocks:0
+    };
+
+    res.send(users[name]);
+});
+
+app.post("/buy",(req,res)=>{
+    const {name,amount} = req.body;
+
+    let cost = stockPrice * amount;
+
+    if(users[name].money >= cost){
+        users[name].money -= cost;
+        users[name].stocks += amount;
+    }
+
+    res.send(users[name]);
+});
+
+app.post("/sell",(req,res)=>{
+    const {name,amount} = req.body;
+
+    if(users[name].stocks >= amount){
+        users[name].stocks -= amount;
+        users[name].money += stockPrice * amount;
+    }
+
+    res.send(users[name]);
+});
+
+app.get("/price",(req,res)=>{
+    res.send({price:stockPrice});
+});
+
+app.get("/users",(req,res)=>{
+    res.send(users);
+});
+
+app.listen(3000,()=>{
+console.log("Server läuft auf Port 3000");
+});
